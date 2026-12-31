@@ -43,7 +43,7 @@
     const a = li.appendChild(document.createElement('a'))
     a.href = href
     const img = a.appendChild(document.createElement('img'))
-    img.src = `/pictures/${chapterId}/${n}-t.webp`
+    img.src = `/pictures/${chapterId}/${n}-t.webp?v=${root.dataset.pictures}`
     img.alt = ''
     const text = a.appendChild(document.createElement('span'))
     const b = text.appendChild(document.createElement('b'))

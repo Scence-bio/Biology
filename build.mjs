@@ -5,7 +5,7 @@
 // The slides are in content/slides.json, all other texts in content/site.mjs.
 
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ABOUT, CHAPTERS, HEADINGS, LANGS, SITE, UI } from './content/site.mjs'
@@ -36,6 +36,12 @@ const style = readFileSync(join(root, 'src/style.css'), 'utf8')
 const script = readFileSync(join(root, 'src/app.js'), 'utf8')
 const worker = readFileSync(join(root, 'src/sw.js'), 'utf8')
 const stamp = (text) => createHash('sha256').update(text).digest('hex').slice(0, 10)
+// Browsers keep the pictures for the time without a connection. New ones need a new address, or the kept
+// ones would be shown for ever.
+const PICTURES = stamp(
+  CHAPTERS.flatMap((c) => readdirSync(join(root, 'pictures', c.id)).sort().map((f) => stamp(readFileSync(join(root, 'pictures', c.id, f))))).join(''),
+).slice(0, 8)
+const shown = (...which) => `${picture(...which)}?v=${PICTURES}`
 const STYLE = `/style.css?v=${stamp(style)}`
 const SCRIPT = `/app.js?v=${stamp(script)}`
 
@@ -57,7 +63,7 @@ for (const lang of Object.keys(LANGS)) {
   add(lang, 'content.html', about(lang))
 }
 write('404.html', missing())
-write('sw.js', worker.replace('__VERSION__', stamp(style + script + search + pages.join(''))).replace('__SHELL__', JSON.stringify([STYLE, SCRIPT, '/search.json', '/icons/icon.svg'])))
+write('sw.js', worker.replace('__VERSION__', stamp(style + script + search + pages.join(''))).replace('__PICTURES__', PICTURES).replace('__SHELL__', JSON.stringify([STYLE, SCRIPT, '/search.json', '/icons/icon.svg'])))
 write('manifest.webmanifest', manifest())
 write('sitemap.xml', sitemap())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
@@ -96,7 +102,7 @@ ${others.map((o) => `<link rel="alternate" hreflang="${LANGS[o].search}" href="$
 <link rel="alternate" hreflang="x-default" href="${SITE}${address('ku', page)}">
 <meta property="og:url" content="${canonical}">`
   return `<!doctype html>
-<html lang="${l.tag}" dir="${l.dir}">
+<html lang="${l.tag}" dir="${l.dir}" data-pictures="${PICTURES}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -167,7 +173,7 @@ function home(lang) {
     const cover = slides[c.id].find((s) => s.n === c.cover)
     const english = lang === 'en' ? '' : `<span lang="en" dir="ltr">${esc(c.name.en)}</span>`
     return `<li><a href="${address(lang, file(c))}">
-  <img src="${picture(c, c.cover, '-t')}" srcset="${picture(c, c.cover, '-t')} 460w, ${picture(c, c.cover, '-s')} 880w" sizes="(min-width: 900px) 235px, 46vw" alt="" width="${cover.picture[2]}" height="${cover.picture[3]}">
+  <img src="${shown(c, c.cover, '-t')}" srcset="${shown(c, c.cover, '-t')} 460w, ${shown(c, c.cover, '-s')} 880w" sizes="(min-width: 900px) 235px, 46vw" alt="" width="${cover.picture[2]}" height="${cover.picture[3]}">
   <b>${esc(c.name[lang])}</b>${english}
   <small>${esc(c.text[lang])}</small>
 </a></li>`
@@ -291,9 +297,9 @@ function slide(lang, c, s) {
     const other = lang === 'en' ? '' : ` <span lang="${LANGS[lang].tag}" dir="rtl">${esc(HEADINGS[key][lang === 'ku' ? 0 : 1])}</span>`
     return esc(key) + other
   }
-  const large = w > sw ? ` srcset="${picture(c, s.n, '-s')} ${sw}w, ${picture(c, s.n)} ${w}w" sizes="(min-width: 1041px) 540px, (min-width: 768px) 48vw, 94vw"` : ''
+  const large = w > sw ? ` srcset="${shown(c, s.n, '-s')} ${sw}w, ${shown(c, s.n)} ${w}w" sizes="(min-width: 1041px) 540px, (min-width: 768px) 48vw, 94vw"` : ''
   return `    <article class="slide" id="s${s.n}" data-in="${s.in.join(' ')}">
-      <a class="shot" href="${picture(c, s.n)}" data-n="${s.n}" data-size="${w} ${h}" title="${esc(UI.enlarge[lang])}"><img style="--w:${w}" src="${picture(c, s.n, '-s')}"${large} width="${sw}" height="${sh}" alt="${esc(s.title)}"${s.n > 2 ? ' loading="lazy"' : ''}></a>
+      <a class="shot" href="${shown(c, s.n)}" data-n="${s.n}" data-size="${w} ${h}" title="${esc(UI.enlarge[lang])}"><img style="--w:${w}" src="${shown(c, s.n, '-s')}"${large} width="${sw}" height="${sh}" alt="${esc(s.title)}"${s.n > 2 ? ' loading="lazy"' : ''}></a>
       <div class="facts" lang="en" dir="ltr">
         <h2><span>${s.n}</span>${esc(s.title)}</h2>
 ${s.text ? `        <p>${esc(s.text)}</p>\n` : ''}${s.facts ? `        <dl>${s.facts.map(([k, v]) => `<div><dt>${heading(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>\n` : ''}${s.parts

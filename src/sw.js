@@ -1,7 +1,7 @@
 // Keeps the pages and pictures somebody has opened, so that they open without a connection too.
 // build.mjs writes the version and the list of files into it.
 const PAGES = 'bioguide-__VERSION__'
-const PICTURES = 'bioguide-pictures'
+const PICTURES = 'bioguide-pictures-__PICTURES__'
 const SHELL = __SHELL__
 
 self.addEventListener('install', (event) => {

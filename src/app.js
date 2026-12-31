@@ -43,7 +43,7 @@
     const a = li.appendChild(document.createElement('a'))
     a.href = href
     const img = a.appendChild(document.createElement('img'))
-    img.src = `/pictures/${chapterId}/${n}-s.webp`
+    img.src = `/pictures/${chapterId}/${n}-t.webp`
     img.alt = ''
     const text = a.appendChild(document.createElement('span'))
     const b = text.appendChild(document.createElement('b'))
@@ -399,7 +399,7 @@
           a.href = `#s${s.n}`
           a.addEventListener('click', () => box.close())
           const img = a.appendChild(document.createElement('img'))
-          img.src = s.src.replace('.webp', '-s.webp')
+          img.src = s.src.replace('.webp', '-t.webp')
           img.alt = ''
           a.appendChild(document.createElement('span')).textContent = s.title
           return li

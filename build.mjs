@@ -19,7 +19,8 @@ const digits = (n, lang) => (lang === 'en' ? String(n) : String(n).replace(/\d/g
 const say = (text, lang, values = {}) => text[lang].replace(/\{(\w+)\}/g, (_, k) => digits(values[k], lang))
 const address = (lang, page) => LANGS[lang].base + page
 const file = (chapter) => `${chapter.id}.html`
-const picture = (chapter, n, small) => `/pictures/${chapter.id}/${n}${small ? '-s' : ''}.webp`
+// Each picture is there three times: large, `-s` for the page and `-t` for lists.
+const picture = (chapter, n, size = '') => `/pictures/${chapter.id}/${n}${size}.webp`
 const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`
 const SYMBOLS = `<svg style="display:none" aria-hidden="true">
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></symbol>
@@ -166,7 +167,7 @@ function home(lang) {
     const cover = slides[c.id].find((s) => s.n === c.cover)
     const english = lang === 'en' ? '' : `<span lang="en" dir="ltr">${esc(c.name.en)}</span>`
     return `<li><a href="${address(lang, file(c))}">
-  <img src="${picture(c, c.cover, true)}" alt="" width="${cover.picture[2]}" height="${cover.picture[3]}">
+  <img src="${picture(c, c.cover, '-t')}" srcset="${picture(c, c.cover, '-t')} 460w, ${picture(c, c.cover, '-s')} 880w" sizes="(min-width: 900px) 235px, 46vw" alt="" width="${cover.picture[2]}" height="${cover.picture[3]}">
   <b>${esc(c.name[lang])}</b>${english}
   <small>${esc(c.text[lang])}</small>
 </a></li>`
@@ -245,7 +246,7 @@ function chapterPage(lang, c, i) {
         isAccessibleForFree: true,
         isPartOf: { '@id': `${SITE}/#site` },
         publisher: { '@type': 'Organization', name: 'BioNova' },
-        hasPart: list.map((s) => ({ '@type': 'ImageObject', name: s.title, contentUrl: SITE + picture(c, s.n), thumbnailUrl: SITE + picture(c, s.n, true), position: s.n })),
+        hasPart: list.map((s) => ({ '@type': 'ImageObject', name: s.title, contentUrl: SITE + picture(c, s.n), thumbnailUrl: SITE + picture(c, s.n, '-t'), position: s.n })),
       },
       {
         '@type': 'BreadcrumbList',
@@ -290,9 +291,9 @@ function slide(lang, c, s) {
     const other = lang === 'en' ? '' : ` <span lang="${LANGS[lang].tag}" dir="rtl">${esc(HEADINGS[key][lang === 'ku' ? 0 : 1])}</span>`
     return esc(key) + other
   }
-  const large = w > sw ? ` srcset="${picture(c, s.n, true)} ${sw}w, ${picture(c, s.n)} ${w}w" sizes="(min-width: 900px) 420px, 94vw"` : ''
+  const large = w > sw ? ` srcset="${picture(c, s.n, '-s')} ${sw}w, ${picture(c, s.n)} ${w}w" sizes="(min-width: 1041px) 540px, (min-width: 768px) 48vw, 94vw"` : ''
   return `    <article class="slide" id="s${s.n}" data-in="${s.in.join(' ')}">
-      <a class="shot" href="${picture(c, s.n)}" data-n="${s.n}" data-size="${w} ${h}" title="${esc(UI.enlarge[lang])}"><img style="--w:${w}" src="${picture(c, s.n, true)}"${large} width="${sw}" height="${sh}" alt="${esc(s.title)}"${s.n > 2 ? ' loading="lazy"' : ''}></a>
+      <a class="shot" href="${picture(c, s.n)}" data-n="${s.n}" data-size="${w} ${h}" title="${esc(UI.enlarge[lang])}"><img style="--w:${w}" src="${picture(c, s.n, '-s')}"${large} width="${sw}" height="${sh}" alt="${esc(s.title)}"${s.n > 2 ? ' loading="lazy"' : ''}></a>
       <div class="facts" lang="en" dir="ltr">
         <h2><span>${s.n}</span>${esc(s.title)}</h2>
 ${s.text ? `        <p>${esc(s.text)}</p>\n` : ''}${s.facts ? `        <dl>${s.facts.map(([k, v]) => `<div><dt>${heading(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>\n` : ''}${s.parts
@@ -466,7 +467,7 @@ function check() {
     if (!list.some((s) => s.n === c.cover)) faults.push(`${c.id}: no slide ${c.cover} for the cover`)
     for (const s of list) {
       const at = `${c.id} ${s.n}`
-      for (const small of [false, true]) if (!existsSync(join(root, picture(c, s.n, small)))) faults.push(`${at}: no picture`)
+      for (const size of ['', '-s', '-t']) if (!existsSync(join(root, picture(c, s.n, size)))) faults.push(`${at}: no picture ${s.n}${size}.webp`)
       for (const kind of s.in) if (!c.kinds[kind]) faults.push(`${at}: unknown kind ${kind}`)
       for (const [h] of [...s.parts, ...(s.facts || [])]) if (!HEADINGS[h]) faults.push(`${at}: heading without a translation: ${h}`)
       if (!s.title || !s.parts.length) faults.push(`${at}: no title or no text`)

@@ -158,7 +158,7 @@ ${main}
     <svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bracket" d="M25 17 12.5 32 25 47M39 17 51.5 32 39 47" stroke-width="5.500"/><path stroke="currentColor" stroke-width="4.600" d="M27.5 21.5C41 29 23 35 36.5 42.5"/><path stroke="currentColor" stroke-width="4.600" opacity=".5" d="M36.5 21.5C23 29 41 35 27.5 42.5"/></svg>
     <b dir="ltr">Bio<span>Dev</span></b>
   </a>
-  <a href="tel:+9647704692000" dir="ltr">0770 469 2000</a>
+  <a href="https://wa.me/9647704692000" target="_blank" rel="noopener" dir="ltr">0770 469 2000</a>
 </footer>
 <script data-goatcounter="https://biology.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

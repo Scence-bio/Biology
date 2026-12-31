@@ -33,7 +33,8 @@ A push to `main` builds the site and puts it online in about a minute.
 2. Add one line to the chapter in `content/slides.json`:
    - `n`: the number, `title`: the name, `in`: the kinds it belongs to (`kinds` in `content/site.mjs`);
    - `picture`: width and height of the large picture, then of the `-s` one;
-   - `source`, where a picture came from Wikimedia Commons: its page there. Only pictures in the public domain or under CC0 are used;
+   - `source`, where a picture came from Wikimedia Commons: its page there.
+   - `credit`, where the licence asks for a name (`by`, `licence`, `terms`): listed at the end of the about page;
    - `parts`: the headings with their lines. A new heading also needs its translation in `HEADINGS`.
 
 ## Addresses

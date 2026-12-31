@@ -335,7 +335,12 @@ function dialogs(lang) {
 
 function about(lang) {
   const p = (text) => `<p>${esc(text[lang])}</p>`
-  const { intro, content, objectives, references, thanks, team } = ABOUT
+  const { intro, content, objectives, references, pictures, thanks, team } = ABOUT
+  const borrowed = CHAPTERS.flatMap((c) =>
+    slides[c.id]
+      .filter((s) => s.credit)
+      .map((s) => `<li><a href="${address(lang, file(c))}#s${s.n}">${esc(s.title)}</a>: <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.credit.by)}</a>, <a href="${esc(s.credit.terms)}" target="_blank" rel="license noopener">${esc(s.credit.licence)}</a></li>`),
+  )
   return layout({
     lang,
     page: 'content.html',
@@ -385,6 +390,13 @@ ${team.people.map((x) => `<li><b>${esc(x.name[lang])}</b><span>${esc(x.role[lang
 </ul>
 <blockquote lang="ar" dir="rtl">﴿${esc(team.verse)}﴾</blockquote>
 ${p(team.closing)}
+</section>
+<section id="pictures">
+<h2>${esc(pictures.title[lang])}</h2>
+${p(pictures.text)}
+<ul class="credits" lang="en" dir="ltr">
+${borrowed.join('\n')}
+</ul>
 </section>
 <p class="note" id="visits" hidden>${esc(UI.visits[lang])}: <b></b></p>
 </article>`,
@@ -477,6 +489,7 @@ function check() {
       for (const size of ['', '-s', '-t']) if (!existsSync(join(root, picture(c, s.n, size)))) faults.push(`${at}: no picture ${s.n}${size}.webp`)
       for (const kind of s.in) if (!c.kinds[kind]) faults.push(`${at}: unknown kind ${kind}`)
       for (const [h] of [...s.parts, ...(s.facts || [])]) if (!HEADINGS[h]) faults.push(`${at}: heading without a translation: ${h}`)
+      if (s.credit && !(s.credit.by && s.credit.licence && s.credit.terms && s.source)) faults.push(`${at}: the author, licence or page of the picture is missing`)
       if (!s.title || !s.parts.length) faults.push(`${at}: no title or no text`)
     }
   }

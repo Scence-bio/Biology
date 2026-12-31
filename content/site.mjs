@@ -383,6 +383,14 @@ export const ABOUT = {
       "Firestein, G. S., Budd, R. C., Gabriel, S. E., McInnes, I. B., & O'Dell, J. R. (2017). Kelley and Firestein's Textbook of Rheumatology (10th ed.). Elsevier.",
     ],
   },
+  pictures: {
+    title: t('سەرچاوەی وێنەکان', 'مصادر الصور', 'Picture sources'),
+    text: t(
+      'ئەم وێنانە لە Wikimedia Commons ـەوەن. بڕدراون، و قەبارە و ڕووناکییان ڕێکخراوە.',
+      'هذه الصور من Wikimedia Commons. وقد قُصّت وضُبط حجمها وإضاءتها.',
+      'These pictures come from Wikimedia Commons. They were cropped, and their size and light were adjusted.',
+    ),
+  },
   thanks: {
     title: t('سوپاسی تایبەت', 'شكر خاص', 'Special thanks'),
     lead: t(

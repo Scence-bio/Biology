@@ -431,9 +431,11 @@
     next.addEventListener('click', () => (++at < round.length ? question() : finish()))
   }
 
-  /* How often the site was opened, from the counter it has always had */
+  // How often the site was opened, from the counter it has always had. The counter keeps an answer for four
+  // hours. A first day that changes every hour, always long before the site existed, brings a new one.
   function visits() {
-    fetch('https://biology.goatcounter.com/counter/TOTAL.json')
+    const first = new Date(Date.UTC(2000, 0, 1 + (Math.floor(Date.now() / 36e5) % 5000))).toISOString().slice(0, 10)
+    fetch(`https://biology.goatcounter.com/counter/TOTAL.json?start=${first}`)
       .then((r) => r.json())
       .then(({ count }) => {
         const n = String(count).replace(/\D/g, '')

@@ -210,6 +210,7 @@ function home(lang) {
 <ul class="chapters" id="chapters">
 ${chapters}
 </ul>
+<p class="note" id="visits" hidden>${esc(UI.visits[lang])}: <b></b></p>
 <script type="application/json" id="names">${names(lang)}</script>`,
   })
 }
